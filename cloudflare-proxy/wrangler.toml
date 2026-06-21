@@ -1,0 +1,6 @@
+name = "tryit-scrape-proxy"
+main = "cloudflare-proxy-worker.js"
+compatibility_date = "2024-01-01"
+
+# Free tier: 100,000 requests/day. This pipeline uses maybe 50-100
+# requests/day across all scraping — nowhere close to the limit.
