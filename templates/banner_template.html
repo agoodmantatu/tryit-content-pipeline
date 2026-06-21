@@ -63,11 +63,37 @@
     font-size: 28px;
     line-height: 1.6;
     color: rgba(255,255,255,0.75);
-    margin-bottom: auto;
+    margin-bottom: 24px;
     display: -webkit-box;
-    -webkit-line-clamp: 5;
+    -webkit-line-clamp: 4;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+
+  /* Info-card grid — vacancies, qualification, fee, dates at a glance */
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: auto;
+    margin-bottom: 20px;
+  }
+  .info-chip {
+    background: rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 16px 20px;
+  }
+  .info-chip-label {
+    font-size: 16px;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .info-chip-value {
+    font-size: 26px;
+    font-weight: 800;
+    color: #FFFFFF;
   }
 
   .footer {
@@ -134,6 +160,8 @@
     <div class="badge" id="categoryBadge">CURRENT AFFAIRS</div>
     <div class="headline" id="headlineText">Headline goes here</div>
     <div class="summary" id="summaryText">Summary text goes here, two to three sentences max.</div>
+
+    <div class="info-grid" id="infoGrid"></div>
 
     <div class="footer">
       <div class="logo">Try<span>IT</span> Educations</div>

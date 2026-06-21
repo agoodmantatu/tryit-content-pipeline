@@ -181,11 +181,22 @@ async function renderBanner(page, row, type) {
   }
 
   const source = type === 'current_affairs' ? row.source_name : '';
-  // FIX: removed source domain from exam alert footer per explicit
-  // user feedback (flagged twice) — current affairs keeps its source
-  // attribution (RBI Press etc), exam alerts now show clean branding only.
 
-  await page.evaluate((headline, summary, category, source, color) => {
+  // Build info-grid chips from rich extracted fields — only shown for
+  // exam alerts, only the ones that actually have real data (never
+  // shows an empty "null" chip).
+  const infoChips = [];
+  if (type === 'exam_notifications') {
+    if (row.total_posts) infoChips.push({ label: 'Total Posts', value: row.total_posts.toLocaleString('en-IN') });
+    if (row.fee_general) infoChips.push({ label: 'Fee (General)', value: `₹${row.fee_general}` });
+    if (row.age_min && row.age_max) infoChips.push({ label: 'Age Limit', value: `${row.age_min}–${row.age_max} yrs` });
+    if (row.important_dates && row.important_dates.application_end) {
+      const d = new Date(row.important_dates.application_end);
+      if (!isNaN(d)) infoChips.push({ label: 'Apply By', value: d.toLocaleDateString('en-IN', { day:'numeric', month:'short' }) });
+    }
+  }
+
+  await page.evaluate((headline, summary, category, source, color, infoChips) => {
     document.getElementById('headlineText').textContent = headline;
     document.getElementById('summaryText').textContent = summary || '';
     document.getElementById('categoryBadge').textContent = category.replace(/_/g, ' ').toUpperCase();
@@ -194,7 +205,16 @@ async function renderBanner(page, row, type) {
       day: 'numeric', month: 'long', year: 'numeric',
     });
     document.body.style.background = `linear-gradient(160deg, ${color}, #0F2140)`;
-  }, headline, summary, category, source, color);
+
+    const grid = document.getElementById('infoGrid');
+    grid.innerHTML = '';
+    infoChips.slice(0, 4).forEach(chip => {
+      const div = document.createElement('div');
+      div.className = 'info-chip';
+      div.innerHTML = `<div class="info-chip-label">${chip.label}</div><div class="info-chip-value">${chip.value}</div>`;
+      grid.appendChild(div);
+    });
+  }, headline, summary, category, source, color, infoChips);
 
   return page.screenshot({ type: 'png' });
 }
