@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 1080px;
+    height: 1080px;
+    font-family: 'Inter', 'Poppins', sans-serif;
+    background: linear-gradient(160deg, #1E3A5F 0%, #0F2140 100%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Decorative background rings — matches app's visual language */
+  .ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1.5px solid rgba(201,168,76,0.15);
+  }
+  .ring-1 { width: 900px; height: 900px; top: -300px; right: -300px; }
+  .ring-2 { width: 600px; height: 600px; bottom: -200px; left: -200px; }
+
+  .container {
+    position: relative;
+    z-index: 2;
+    padding: 60px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .badge {
+    display: inline-block;
+    align-self: flex-start;
+    background: linear-gradient(135deg, #C9A84C, #E8C96A);
+    color: #1E3A5F;
+    font-weight: 800;
+    font-size: 22px;
+    padding: 12px 28px;
+    border-radius: 99px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 40px;
+  }
+
+  .headline {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 900;
+    font-size: 56px;
+    line-height: 1.25;
+    color: #FFFFFF;
+    margin-bottom: 32px;
+    /* clamp to avoid overflow on long headlines */
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .summary {
+    font-size: 28px;
+    line-height: 1.6;
+    color: rgba(255,255,255,0.75);
+    margin-bottom: auto;
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 40px;
+    border-top: 2px solid rgba(201,168,76,0.3);
+  }
+
+  .logo {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 900;
+    font-size: 34px;
+    color: #FFFFFF;
+  }
+  .logo span { color: #C9A84C; }
+
+  .source {
+    font-size: 20px;
+    color: rgba(255,255,255,0.5);
+  }
+
+  .date-stamp {
+    position: absolute;
+    top: 60px;
+    right: 60px;
+    font-size: 22px;
+    color: rgba(255,255,255,0.6);
+    font-weight: 600;
+  }
+  /* Large subtle background watermark — centered, sits behind all content */
+  .watermark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-8deg);
+    font-family: 'Poppins', sans-serif;
+    font-weight: 900;
+    font-size: 180px;
+    color: rgba(255,255,255,0.035);
+    letter-spacing: -4px;
+    line-height: 1;
+    z-index: 1;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .source-line {
+    font-size: 18px;
+    color: rgba(255,255,255,0.45);
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+  <div class="ring ring-1"></div>
+  <div class="ring ring-2"></div>
+  <div class="watermark">TryIT</div>
+
+  <div class="date-stamp" id="dateStamp">21 June 2026</div>
+
+  <div class="container">
+    <div class="badge" id="categoryBadge">CURRENT AFFAIRS</div>
+    <div class="headline" id="headlineText">Headline goes here</div>
+    <div class="summary" id="summaryText">Summary text goes here, two to three sentences max.</div>
+
+    <div class="footer">
+      <div class="logo">Try<span>IT</span> Educations</div>
+      <div class="source" id="sourceText">Source</div>
+    </div>
+  </div>
+</body>
+</html>

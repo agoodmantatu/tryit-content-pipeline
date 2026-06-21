@@ -1,0 +1,75 @@
+name: TryIT Content Pipeline (Zero Cost)
+
+# Runs 4x/day — current affairs feels "live" without overloading free
+# RSS sources or burning unnecessary GitHub Actions minutes.
+# All times in UTC. IST = UTC+5:30, so these land around
+# 8:30 AM, 1:30 PM, 6:30 PM, 9:30 PM IST.
+on:
+  schedule:
+    - cron: '0 3 * * *'   # ~8:30 AM IST
+    - cron: '0 8 * * *'   # ~1:30 PM IST
+    - cron: '0 13 * * *'  # ~6:30 PM IST
+    - cron: '0 16 * * *'  # ~9:30 PM IST
+  workflow_dispatch: {}    # allows manual "Run workflow" button trigger
+
+jobs:
+  scrape-and-generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Python dependencies
+        run: |
+          pip install --break-system-packages feedparser requests beautifulsoup4
+
+      - name: Install Node dependencies (Puppeteer)
+        run: |
+          cd scripts
+          npm init -y
+          npm install puppeteer
+
+      - name: Scrape current affairs (RSS, free sources only)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: python scripts/scrape_current_affairs.py --max-items 15
+
+      - name: Scrape exam notifications (official sites)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python scripts/scrape_exam_notifications.py --max-exams 40
+
+      - name: Generate current affairs banners
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/generate_banners.js --type current_affairs --limit 15
+
+      - name: Generate exam notification banners
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/generate_banners.js --type exam_notifications --limit 15
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "Pipeline run complete at $(date -u)"
+          echo "Check Supabase admin dashboard Content Review Queue for"
+          echo "unverified exam_notifications before they're pushed live."
